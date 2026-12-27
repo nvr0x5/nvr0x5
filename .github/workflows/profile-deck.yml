@@ -1,0 +1,23 @@
+name: Profile Deck
+on:
+  schedule:
+    - cron: "17 22 * * *" # 05:17 WIB
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/profile-deck.yml]
+permissions:
+  contents: write
+concurrency:
+  group: profile-deck
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: nvr0x5/profile-deck@v1
+        with:
+          timezone: Asia/Jakarta
+          featured: claude-deck, BICARA
+          stack: rust, typescript, javascript, tauri, react, vite, nodedotjs, python, sqlite, css, claude, githubactions
