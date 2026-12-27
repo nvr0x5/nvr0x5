@@ -1,0 +1,29 @@
+name: Metrics
+on:
+  schedule:
+    - cron: "17 22 * * *" # 05:17 WIB
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [config.json, "scripts/**", assets/icons.json, .github/workflows/metrics.yml]
+permissions:
+  contents: write
+concurrency:
+  group: metrics
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: node scripts/metrics.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit the new cards
+        run: |
+          git add assets/metrics-dark.svg assets/metrics-light.svg
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update metrics"
+          git push
